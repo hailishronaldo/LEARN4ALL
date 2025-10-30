@@ -1,13 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+const Map<String, IconData> _iconMap = {
+  'book': Icons.book,
+  'code': Icons.code,
+  'science': Icons.science,
+  'calculate': Icons.calculate,
+  'language': Icons.language,
+  'palette': Icons.palette,
+  'music_note': Icons.music_note,
+  'sports': Icons.sports_basketball,
+  'history': Icons.history_edu,
+  'school': Icons.school,
+  'lightbulb': Icons.lightbulb,
+  'computer': Icons.computer,
+  'microscope': Icons.miscellaneous_services,
+  'earth': Icons.public,
+  'edit': Icons.edit,
+  'default': Icons.topic,
+};
+
+IconData _getIconFromString(String? iconName) {
+  if (iconName == null || iconName.isEmpty) {
+    return _iconMap['default']!;
+  }
+  return _iconMap[iconName] ?? _iconMap['default']!;
+}
+
 @immutable
 class Topic {
   final String id;
   final String title;
   final String description;
   final String category;
-  final IconData icon;
+  final String iconName;
   final int estimatedMinutes;
   final String difficulty;
   final DateTime? createdAt;
@@ -17,11 +43,13 @@ class Topic {
     required this.title,
     required this.description,
     required this.category,
-    required this.icon,
+    required this.iconName,
     required this.estimatedMinutes,
     required this.difficulty,
     this.createdAt,
   });
+
+  IconData get icon => _getIconFromString(iconName);
 
   Map<String, dynamic> toFirestore() {
     return {
@@ -29,8 +57,7 @@ class Topic {
       'title': title,
       'description': description,
       'category': category,
-      'iconCodePoint': icon.codePoint,
-      'iconFontFamily': icon.fontFamily,
+      'iconName': iconName,
       'estimatedMinutes': estimatedMinutes,
       'difficulty': difficulty,
       'createdAt': createdAt != null ? Timestamp.fromDate(createdAt!) : FieldValue.serverTimestamp(),
@@ -43,10 +70,7 @@ class Topic {
       title: data['title'] as String,
       description: data['description'] as String,
       category: data['category'] as String,
-      icon: IconData(
-        data['iconCodePoint'] as int,
-        fontFamily: data['iconFontFamily'] as String?,
-      ),
+      iconName: data['iconName'] as String? ?? 'default',
       estimatedMinutes: data['estimatedMinutes'] as int,
       difficulty: data['difficulty'] as String,
       createdAt: data['createdAt'] != null ? (data['createdAt'] as Timestamp).toDate() : null,
